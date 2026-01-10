@@ -103,15 +103,6 @@ export default function AdminLoginPage() {
             </button>
           </form>
 
-          {/* Info */}
-          <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-            <p className="text-sm text-blue-800 dark:text-blue-300">
-              <strong>Default Password:</strong> kahuna2025
-              <br />
-              <span className="text-xs">You can change this in the code at src/app/admin/page.tsx</span>
-            </p>
-          </div>
-
           {/* Back to Home */}
           <div className="mt-6 text-center">
             <Link

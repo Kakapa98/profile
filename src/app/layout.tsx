@@ -6,12 +6,15 @@ import { ThemeProvider } from '@/components/ThemeProvider'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Mpho Mofokeng (Kahuna) - Student Performance Manager & QA Lead | WeThinkCode_',
-  description: 'Passionate technologist, mentor, and QA-Elective Lead at WeThinkCode_. Specializing in software testing, blockchain innovation, and empowering the next generation of developers in South Africa.',
+  title: 'Mpho Mofokeng | Portfolio',
+  description: 'Portfolio of Mpho Mofokeng',
   keywords: [
     'Mpho Mofokeng',
     'Kahuna',
     'Kakapa',
+    'Developer',
+    'Software Developer',
+    'Software Engineer',
     'Student Performance Manager',
     'QA Lead',
     'WeThinkCode',

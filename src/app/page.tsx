@@ -10,6 +10,7 @@ import FloatingElements from '@/components/FloatingElements'
 import ParticleSystem from '@/components/ParticleSystem'
 import MobileMenu from '@/components/MobileMenu'
 import BlogCard from '@/components/BlogCard'
+import ImageSlideshow from '@/components/ImageSlideshow'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { BlogPost } from '@/types/blog'
 import { getAllPosts } from '@/lib/supabase-blog'
@@ -117,145 +118,148 @@ export default function Home() {
         className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 min-h-screen flex items-center"
       >
         <div className="max-w-7xl mx-auto w-full">
-          <div className="text-center relative z-10">
-            {/* Location Badge */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="mb-8"
-            >
+          {/* Two Column Layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10">
+            {/* Left Column - Content */}
+            <div className="text-center lg:text-left">
+              {/* Location Badge */}
               <motion.div
-                className="inline-flex items-center px-4 py-2 bg-white/20 dark:bg-slate-800/20 backdrop-blur-sm rounded-full border border-white/30 dark:border-slate-700/30"
-                whileHover={{ scale: 1.05, y: -2 }}
-                transition={{ type: "spring", stiffness: 400, damping: 10 }}
+                initial={{ opacity: 0, scale: 0.8, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.2 }}
+                className="mb-8"
               >
                 <motion.div
-                  animate={{ rotate: [0, 10, -10, 0] }}
-                  transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
+                  className="inline-flex items-center px-4 py-2 bg-white/20 dark:bg-slate-800/20 backdrop-blur-sm rounded-full border border-white/30 dark:border-slate-700/30"
+                  whileHover={{ scale: 1.05, y: -2 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 10 }}
                 >
-                  <MapPin className="w-4 h-4 text-primary dark:text-secondary mr-2" />
-                </motion.div>
-                <span className="text-slate-700 dark:text-secondary-300 font-medium">Johannesburg, South Africa</span>
-              </motion.div>
-            </motion.div>
-
-            {/* Main Heading */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, delay: 0.4 }}
-              className="mb-8"
-            >
-              <motion.h1
-                className="text-5xl md:text-7xl lg:text-8xl font-bold mb-6"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 1, delay: 0.6 }}
-              >
-                <motion.span
-                  initial={{ opacity: 0, x: -50 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.8, delay: 0.8 }}
-                  className="text-slate-900 dark:text-secondary"
-                >
-                  Hi, I&apos;m{' '}
-                </motion.span>
-                <motion.span
-                  initial={{ opacity: 0, scale: 0.5 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.8, delay: 1.0 }}
-                  className="relative inline-block"
-                >
-                  <span className="text-primary dark:text-secondary font-extrabold animate-pulse drop-shadow-[0_0_15px_rgba(242,253,125,0.5)]">
-                    Kahuna
-                  </span>
                   <motion.div
-                    className="absolute -inset-1 bg-primary/10 dark:bg-secondary/20 rounded-lg blur-lg"
-                    animate={{
-                      scale: [1, 1.1, 1],
-                      opacity: [0.5, 0.8, 0.5]
-                    }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                  />
-                </motion.span>
-                <motion.span
-                  initial={{ opacity: 0, rotate: -180 }}
-                  animate={{ opacity: 1, rotate: 0 }}
-                  transition={{ duration: 0.8, delay: 1.2 }}
-                  className="inline-block ml-4"
-                >
-                  👋
-                </motion.span>
-              </motion.h1>
-            </motion.div>
+                    animate={{ rotate: [0, 10, -10, 0] }}
+                    transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
+                  >
+                    <MapPin className="w-4 h-4 text-primary dark:text-secondary mr-2" />
+                  </motion.div>
+                  <span className="text-slate-700 dark:text-secondary-300 font-medium">Johannesburg, South Africa</span>
+                </motion.div>
+              </motion.div>
 
-            {/* Typewriter Subtitle */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 1.4 }}
-              className="mb-8"
-            >
-              <TypewriterText
-                texts={[
-                  "Student Performance Manager & QA Elective Lead",
-                  "Blockchain Enthusiast",
-                  "WeThinkCode_ Facilitator",
-                  "Quality-Driven Technologist"
-                ]}
-                className="text-2xl md:text-4xl text-slate-700 dark:text-secondary-200 font-semibold"
-              />
-            </motion.div>
-
-            {/* Description */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 1.8 }}
-              className="mb-12"
-            >
-              <p className="text-lg md:text-xl text-slate-600 dark:text-secondary-200 max-w-4xl mx-auto leading-relaxed">
-                A passionate technologist, mentor, and quality-driven software professional committed to building{' '}
-                <motion.span
-                  className="font-semibold text-primary dark:text-secondary relative"
-                  whileHover={{ scale: 1.1 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 10 }}
+              {/* Main Heading */}
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1, delay: 0.4 }}
+                className="mb-8"
+              >
+                <motion.h1
+                  className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 1, delay: 0.6 }}
                 >
-                  innovative solutions
                   <motion.span
-                    className="absolute -bottom-1 left-0 w-full h-0.5 bg-primary dark:bg-secondary"
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: 0.8, delay: 2.2 }}
-                  />
-                </motion.span>
-                {' '}and empowering the next generation through{' '}
-                <motion.span
-                  className="font-semibold text-primary dark:text-secondary relative"
-                  whileHover={{ scale: 1.1 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 10 }}
-                >
-                  education & blockchain
+                    initial={{ opacity: 0, x: -50 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.8, delay: 0.8 }}
+                    className="text-slate-900 dark:text-secondary"
+                  >
+                    Hi, I&apos;m{' '}
+                  </motion.span>
                   <motion.span
-                    className="absolute -bottom-1 left-0 w-full h-0.5 bg-primary dark:bg-secondary"
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: 0.8, delay: 2.4 }}
-                  />
-                </motion.span>
-                .<br />
-                Leading QA excellence at WeThinkCode_ while exploring decentralized innovation.
-              </p>
-            </motion.div>
+                    initial={{ opacity: 0, scale: 0.5 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.8, delay: 1.0 }}
+                    className="relative inline-block"
+                  >
+                    <span className="text-primary dark:text-secondary font-extrabold animate-pulse drop-shadow-[0_0_15px_rgba(242,253,125,0.5)]">
+                      
+                    </span>
+                    <motion.div
+                      className="absolute -inset-1 bg-primary/10 dark:bg-secondary/20 rounded-lg blur-lg"
+                      animate={{
+                        scale: [1, 1.1, 1],
+                        opacity: [0.5, 0.8, 0.5]
+                      }}
+                      transition={{ duration: 2, repeat: Infinity }}
+                    />
+                  </motion.span>
+                  <motion.span
+                    initial={{ opacity: 0, rotate: -180 }}
+                    animate={{ opacity: 1, rotate: 0 }}
+                    transition={{ duration: 0.8, delay: 1.2 }}
+                    className="inline-block ml-4"
+                  >
+                    (Alphios)
+                  </motion.span>
+                </motion.h1>
+              </motion.div>
 
-            {/* Action Buttons */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 2.0 }}
-              className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-16"
-            >
+              {/* Typewriter Subtitle */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 1.4 }}
+                className="mb-8"
+              >
+                <TypewriterText
+                  texts={[
+                    "Student Performance Manager & QA Elective Lead",
+                    "Blockchain Enthusiast",
+                    "WeThinkCode_ Facilitator",
+                    "Quality-Driven Technologist"
+                  ]}
+                  className="text-xl md:text-3xl text-slate-700 dark:text-secondary-200 font-semibold"
+                />
+              </motion.div>
+
+              {/* Description */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 1.8 }}
+                className="mb-12"
+              >
+                <p className="text-base md:text-lg text-slate-600 dark:text-secondary-200 leading-relaxed">
+                  A passionate technologist, mentor, and quality-driven software professional committed to building{' '}
+                  <motion.span
+                    className="font-semibold text-primary dark:text-secondary relative"
+                    whileHover={{ scale: 1.1 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 10 }}
+                  >
+                    innovative solutions
+                    <motion.span
+                      className="absolute -bottom-1 left-0 w-full h-0.5 bg-primary dark:bg-secondary"
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 0.8, delay: 2.2 }}
+                    />
+                  </motion.span>
+                  {' '}and empowering the next generation through{' '}
+                  <motion.span
+                    className="font-semibold text-primary dark:text-secondary relative"
+                    whileHover={{ scale: 1.1 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 10 }}
+                  >
+                    education & blockchain
+                    <motion.span
+                      className="absolute -bottom-1 left-0 w-full h-0.5 bg-primary dark:bg-secondary"
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 0.8, delay: 2.4 }}
+                    />
+                  </motion.span>
+                  .<br />
+                  Leading QA excellence at WeThinkCode_ while exploring decentralized innovation.
+                </p>
+              </motion.div>
+
+              {/* Action Buttons */}
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 2.0 }}
+                className="flex flex-col sm:flex-row gap-6 justify-center lg:justify-start items-center mb-12"
+              >
               <motion.div
                 whileHover={{ scale: 1.05, y: -2 }}
                 whileTap={{ scale: 0.95 }}
@@ -297,41 +301,52 @@ export default function Home() {
                 </a>
               </motion.div>
             </motion.div>
+            </div>
 
-            {/* Social Links */}
+            {/* Right Column - Image Slideshow */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 2.2 }}
-              className="flex justify-center space-x-8"
+              initial={{ opacity: 0, x: 50 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 1, delay: 0.6 }}
+              className="hidden lg:block h-[600px]"
             >
-              {[
-                { icon: Github, href: "https://github.com/Kakapa98", label: "GitHub" },
-                { icon: Linkedin, href: "https://linkedin.com/in/mpho-mofokeng-9b3346237", label: "LinkedIn" },
-                { icon: Code, href: "#projects", label: "Projects" }
-              ].map(({ icon: Icon, href, label }, index) => (
-                <motion.div
-                  key={label}
-                  initial={{ opacity: 0, scale: 0.5 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.5, delay: 2.4 + index * 0.1 }}
-                  whileHover={{ scale: 1.2, y: -4 }}
-                  whileTap={{ scale: 0.9 }}
-                >
-                  <Link
-                    href={href}
-                    target={href.startsWith('http') ? "_blank" : undefined}
-                    rel={href.startsWith('http') ? "noopener noreferrer" : undefined}
-                    className="group relative p-3 bg-slate-100 dark:bg-primary-700/50 backdrop-blur-sm rounded-full border border-slate-300 dark:border-secondary/30 text-primary dark:text-secondary hover:bg-primary dark:hover:bg-secondary hover:text-white dark:hover:text-primary transition-all duration-300"
-                    aria-label={label}
-                  >
-                    <Icon className="w-6 h-6" />
-                    <div className="absolute inset-0 bg-primary/10 dark:bg-secondary/20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  </Link>
-                </motion.div>
-              ))}
+              <ImageSlideshow />
             </motion.div>
           </div>
+
+          {/* Social Links - Centered Below Both Columns */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 2.2 }}
+            className="flex justify-center space-x-8 mt-16"
+          >
+            {[
+              { icon: Github, href: "https://github.com/Kakapa98", label: "GitHub" },
+              { icon: Linkedin, href: "https://linkedin.com/in/mpho-mofokeng-9b3346237", label: "LinkedIn" },
+              { icon: Code, href: "#projects", label: "Projects" }
+            ].map(({ icon: Icon, href, label }, index) => (
+              <motion.div
+                key={label}
+                initial={{ opacity: 0, scale: 0.5 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, delay: 2.4 + index * 0.1 }}
+                whileHover={{ scale: 1.2, y: -4 }}
+                whileTap={{ scale: 0.9 }}
+              >
+                <Link
+                  href={href}
+                  target={href.startsWith('http') ? "_blank" : undefined}
+                  rel={href.startsWith('http') ? "noopener noreferrer" : undefined}
+                  className="group relative p-3 bg-slate-100 dark:bg-primary-700/50 backdrop-blur-sm rounded-full border border-slate-300 dark:border-secondary/30 text-primary dark:text-secondary hover:bg-primary dark:hover:bg-secondary hover:text-white dark:hover:text-primary transition-all duration-300"
+                  aria-label={label}
+                >
+                  <Icon className="w-6 h-6" />
+                  <div className="absolute inset-0 bg-primary/10 dark:bg-secondary/20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                </Link>
+              </motion.div>
+            ))}
+          </motion.div>
         </div>
       </motion.section>
 
@@ -660,14 +675,25 @@ export default function Home() {
                   <Code className="w-4 h-4 mr-2" />
                   <span>Full-Stack + AI</span>
                 </div>
-                <a
-                  href="https://github.com/Kakapa98/scenspack"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary-600 dark:text-secondary hover:text-primary-700 dark:hover:text-secondary/80 transition-colors"
-                >
-                  <Github className="w-5 h-5" />
-                </a>
+                <div className="flex items-center gap-3">
+                  <a
+                    href="https://scenspark.netlify.app/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary-600 dark:text-secondary hover:text-primary-700 dark:hover:text-secondary/80 transition-colors flex items-center gap-1"
+                  >
+                    <span className="text-sm font-medium">View Live</span>
+                    <ArrowDown className="w-4 h-4 rotate-[-90deg]" />
+                  </a>
+                  {/* <a
+                    href="https://github.com/Kakapa98/scenspack"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary-600 dark:text-secondary hover:text-primary-700 dark:hover:text-secondary/80 transition-colors"
+                  >
+                    <Github className="w-5 h-5" />
+                  </a> */}
+                </div>
               </div>
             </motion.div>
 
@@ -703,13 +729,14 @@ export default function Home() {
                   <span>Blockchain DApp</span>
                 </div>
                 <a
-                  href="https://github.com/Africas-Blockchain-Club/Blocksole"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-secondary-600 dark:text-secondary hover:text-secondary-700 dark:hover:text-secondary/80 transition-colors"
-                >
-                  <Github className="w-5 h-5" />
-                </a>
+                    href="https://blocksole-react-app.vercel.app/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary-600 dark:text-secondary hover:text-primary-700 dark:hover:text-secondary/80 transition-colors flex items-center gap-1"
+                  >
+                    <span className="text-sm font-medium">View Live</span>
+                    <ArrowDown className="w-4 h-4 rotate-[-90deg]" />
+                  </a>
               </div>
             </motion.div>
 
@@ -776,6 +803,49 @@ export default function Home() {
                 <span>Community Leadership</span>
               </div>
             </motion.div>
+
+            {/* Raven Vision Group */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.4 }}
+              viewport={{ once: true }}
+              className="bg-slate-50 dark:bg-slate-800 p-8 rounded-xl shadow-lg hover:shadow-xl transition-all hover:-translate-y-2"
+            >
+              <div className="flex items-start justify-between mb-4">
+                <div className="text-4xl">🎨</div>
+                <Sparkles className="w-6 h-6 text-primary-600 dark:text-secondary" />
+              </div>
+              <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">
+                Raven Vision Group
+              </h3>
+              <p className="text-slate-600 dark:text-slate-400 mb-4 leading-relaxed">
+                Professional web development project for Raven Vision Group. Modern, responsive website showcasing creative services
+                with smooth animations, optimized performance, and engaging user experience.
+              </p>
+              <div className="flex flex-wrap gap-2 mb-4">
+                {['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'Vercel'].map((tech) => (
+                  <span key={tech} className="px-3 py-1 bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 rounded-full text-xs font-medium">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center text-sm text-slate-500 dark:text-slate-400">
+                  <Code className="w-4 h-4 mr-2" />
+                  <span>Freelance Project</span>
+                </div>
+                <a
+                  href="https://raven-vision-group.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary-600 dark:text-secondary hover:text-primary-700 dark:hover:text-secondary/80 transition-colors flex items-center gap-2"
+                >
+                  <span className="text-sm font-medium">View Live</span>
+                  <ArrowDown className="w-4 h-4 rotate-[-90deg]" />
+                </a>
+              </div>
+            </motion.div>
           </div>
 
           {/* Mission Statement */}
@@ -789,7 +859,7 @@ export default function Home() {
             <p className="text-lg text-slate-600 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
               My mission is to lead by example, build scalable systems, and help others discover the power of code,
               curiosity, and continuous improvement. Whether debugging a test suite, mentoring a future engineer,
-              or designing a new DApp, I aim to create meaningful impact through code and collaboration.
+              designing a new DApp, or freelancing in web development, I aim to create meaningful impact through code and collaboration.
             </p>
           </motion.div>
         </div>

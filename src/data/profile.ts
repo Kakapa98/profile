@@ -7,7 +7,7 @@ export const profile = {
   role: 'Software Engineer & QA Elective Lead',
   location: 'Johannesburg, South Africa',
   availability: 'Open to software development, QA and freelance work',
-  url: 'https://profile-kakapa98.vercel.app',
+  url: 'https://profile-seven-delta-33.vercel.app',
   email: 'alphios988@gmail.com',
   workEmail: 'mphomofokeng@wethinkcode.co.za',
   github: 'https://github.com/Kakapa98',

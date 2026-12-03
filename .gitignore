@@ -35,3 +35,24 @@ yarn-error.log*
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Playwright
+/test-results/
+/playwright-report/
+
+# Local SQL containing my admin email
+supabase/.run-me.local.sql
+
+# Admin notes (kept on my machine only)
+BLOG_ADMIN_GUIDE.md
+BLOG_BACKEND_SUMMARY.md
+FILES_CHANGED.md
+INTEGRATION_COMPLETE.md
+QUICK_START.md
+README_SUPABASE.md
+SETUP_CHECKLIST.md
+SUPABASE_INTEGRATION_SUMMARY.md
+SUPABASE_MIGRATION_SUMMARY.md
+SUPABASE_SETUP_GUIDE.md
+supabase/run-setup.local.sh
+supabase/.temp/

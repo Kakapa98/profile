@@ -17,8 +17,10 @@ import {
 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { supabase } from '@/lib/supabase'
 import BlogEditor from '@/components/BlogEditor'
 import AdminHelp from '@/components/AdminHelp'
+import InboxSummary from '@/components/admin/InboxSummary'
 import { BlogPost } from '@/types/blog'
 import { blogCategories } from '@/data/blog-posts'
 import { exportPosts } from '@/lib/blog-utils'
@@ -46,15 +48,14 @@ export default function AdminDashboard() {
   const router = useRouter()
 
   useEffect(() => {
-    // Check if logged in
-    const isLoggedIn = sessionStorage.getItem('admin_logged_in')
-    if (isLoggedIn !== 'true') {
-      router.push('/admin')
-      return
-    }
-
-    // Load posts from localStorage
-    loadPosts()
+    // Check if logged in. The database policies are what actually protect the data.
+    supabase.auth.getSession().then(({ data }) => {
+      if (!data.session) {
+        router.push('/admin')
+        return
+      }
+      loadPosts()
+    })
   }, [router])
 
   useEffect(() => {
@@ -149,7 +150,7 @@ export default function AdminDashboard() {
   }
 
   const handleLogout = () => {
-    sessionStorage.removeItem('admin_logged_in')
+    supabase.auth.signOut()
     router.push('/admin')
   }
 
@@ -203,22 +204,28 @@ export default function AdminDashboard() {
       {/* Header */}
       <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
-                Blog Dashboard
+              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+                Dashboard
               </h1>
               <p className="text-slate-600 dark:text-slate-400 mt-1">
-                Manage your blog posts
+                Your messages and blog posts
               </p>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-4">
               <Link
                 href="/"
                 className="px-4 py-2 bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-white rounded-lg hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors flex items-center gap-2"
               >
                 <BookOpen className="w-4 h-4" />
                 View Site
+              </Link>
+              <Link
+                href="/admin/messages"
+                className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 font-medium"
+              >
+                Messages
               </Link>
               <button
                 onClick={handleLogout}
@@ -233,7 +240,9 @@ export default function AdminDashboard() {
       </div>
 
       {/* Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-28">
+        <InboxSummary />
+
         {/* Stats */}
         <div className="grid md:grid-cols-3 gap-6 mb-8">
           <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm">
@@ -373,9 +382,9 @@ export default function AdminDashboard() {
                   transition={{ duration: 0.3, delay: index * 0.05 }}
                   className="p-6 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
                 >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
+                  <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
+                    <div className="min-w-0 flex-1 break-words">
+                      <div className="flex flex-wrap items-center gap-3 mb-2">
                         <h3 className="text-lg font-bold text-slate-900 dark:text-white">
                           {post.title}
                         </h3>
@@ -390,7 +399,7 @@ export default function AdminDashboard() {
                       <p className="text-slate-600 dark:text-slate-400 text-sm mb-3 line-clamp-2">
                         {post.excerpt}
                       </p>
-                      <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-500">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-500">
                         <span>{post.category}</span>
                         <span>•</span>
                         <span>{new Date(post.date).toLocaleDateString()}</span>

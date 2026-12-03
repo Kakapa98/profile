@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { Calendar, Clock, Tag, ArrowLeft, Share2 } from 'lucide-react'
 import Link from 'next/link'
 import { BlogPost } from '@/types/blog'
+import SiteHeader from '@/components/SiteHeader'
 
 interface BlogPostClientProps {
   post: BlogPost
@@ -29,7 +30,8 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
   }
 
   return (
-    <main className="relative min-h-screen bg-white dark:bg-slate-900">
+    <main className="relative min-h-screen">
+      <SiteHeader />
       {/* Header */}
       <article className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
@@ -42,7 +44,7 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
           >
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 transition-colors"
+              className="inline-flex items-center gap-2 text-accent hover:underline transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to Blog
@@ -56,7 +58,7 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="mb-6"
           >
-            <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300">
+            <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium border border-line text-accent">
               <Tag className="w-4 h-4 mr-2" />
               {post.category}
             </span>
@@ -67,7 +69,7 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 dark:text-white mb-6"
+            className="text-4xl md:text-5xl lg:text-6xl font-bold text-ink mb-6"
           >
             {post.title}
           </motion.h1>
@@ -77,10 +79,10 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.3 }}
-            className="flex flex-wrap items-center gap-6 text-slate-600 dark:text-slate-400 mb-8 pb-8 border-b border-slate-200 dark:border-slate-800"
+            className="flex flex-wrap items-center gap-6 text-muted mb-8 pb-8 border-b border-line"
           >
             <div className="flex items-center gap-2">
-              <div className="w-10 h-10 bg-gradient-to-r from-primary-600 to-secondary-600 rounded-full flex items-center justify-center text-white font-bold">
+              <div className="w-10 h-10 bg-accent rounded-full flex items-center justify-center text-accent-ink font-bold">
                 {post.author.charAt(0)}
               </div>
               <span className="font-medium">{post.author}</span>
@@ -101,7 +103,7 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
             </div>
             <button
               onClick={handleShare}
-              className="ml-auto flex items-center gap-2 px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors"
+              className="ml-auto flex items-center gap-2 px-4 py-2 bg-surface hover:bg-line/50 rounded-lg transition-colors"
             >
               <Share2 className="w-4 h-4" />
               Share
@@ -118,7 +120,7 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
             {post.tags.map((tag) => (
               <span
                 key={tag}
-                className="px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-full text-sm"
+                className="px-3 py-1 bg-surface text-muted rounded-full text-sm"
               >
                 #{tag}
               </span>
@@ -130,16 +132,7 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.5 }}
-            className="prose prose-lg dark:prose-invert max-w-none
-              prose-headings:text-slate-900 dark:prose-headings:text-white
-              prose-p:text-slate-600 dark:prose-p:text-slate-400
-              prose-a:text-primary-600 dark:prose-a:text-primary-400
-              prose-strong:text-slate-900 dark:prose-strong:text-white
-              prose-code:text-primary-600 dark:prose-code:text-primary-400
-              prose-pre:bg-slate-900 dark:prose-pre:bg-slate-950
-              prose-ul:text-slate-600 dark:prose-ul:text-slate-400
-              prose-ol:text-slate-600 dark:prose-ol:text-slate-400
-              prose-li:text-slate-600 dark:prose-li:text-slate-400"
+            className="article"
           >
             {post.content.split('\n').map((paragraph, index) => {
               // Handle headings
@@ -188,15 +181,15 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.6 }}
-            className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800"
+            className="mt-12 pt-8 border-t border-line"
           >
             <div className="flex items-center justify-between flex-wrap gap-4">
-              <p className="text-slate-600 dark:text-slate-400">
+              <p className="text-muted">
                 Found this helpful? Share it with others!
               </p>
               <button
                 onClick={handleShare}
-                className="px-6 py-3 bg-gradient-to-r from-primary-600 to-secondary-600 text-white rounded-lg hover:shadow-lg transition-all duration-300 flex items-center gap-2"
+                className="px-6 py-3 bg-accent text-accent-ink rounded-lg hover:shadow-lg transition-all duration-300 flex items-center gap-2"
               >
                 <Share2 className="w-4 h-4" />
                 Share Post
@@ -213,7 +206,7 @@ export default function BlogPostClient({ post }: BlogPostClientProps) {
           >
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-surface hover:bg-line/50 text-ink rounded-lg transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to All Posts

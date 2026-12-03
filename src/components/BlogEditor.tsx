@@ -55,7 +55,7 @@ export default function BlogEditor({ post, onSave, onCancel }: BlogEditorProps) 
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
+    <div className="fixed inset-0 bg-black/50 flex items-start sm:items-center justify-center p-2 sm:p-4 z-50 overflow-y-auto">
       <div className="bg-white dark:bg-slate-900 rounded-xl shadow-2xl w-full max-w-4xl my-8">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-slate-200 dark:border-slate-800">
@@ -71,7 +71,7 @@ export default function BlogEditor({ post, onSave, onCancel }: BlogEditorProps) 
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-6 max-h-[calc(100vh-200px)] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-6 space-y-6 sm:max-h-[calc(100dvh-200px)] sm:overflow-y-auto">
           {/* Title */}
           <div>
             <label htmlFor="title" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">

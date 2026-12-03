@@ -26,7 +26,7 @@ export async function getAllPosts(includeUnpublished = false) {
     if (error) throw error
     return { data: data as BlogPost[], error: null }
   } catch (error) {
-    console.error('Error fetching posts:', error)
+    console.warn('Blog posts unavailable:', error)
     return { data: null, error }
   }
 }

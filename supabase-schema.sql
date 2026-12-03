@@ -41,6 +41,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS update_blog_posts_updated_at ON blog_posts;
 CREATE TRIGGER update_blog_posts_updated_at
   BEFORE UPDATE ON blog_posts
   FOR EACH ROW
@@ -60,14 +61,7 @@ CREATE POLICY "Public can view published posts"
   FOR SELECT
   USING (published = true);
 
--- Policy 2: Allow all operations without authentication (for development)
--- WARNING: In production, replace this with proper authentication
-DROP POLICY IF EXISTS "Allow all operations for development" ON blog_posts;
-CREATE POLICY "Allow all operations for development"
-  ON blog_posts
-  FOR ALL
-  USING (true)
-  WITH CHECK (true);
+-- Write access: run supabase/lock-down.sql after this file.
 
 -- ============================================
 -- Optional: Insert Sample Data

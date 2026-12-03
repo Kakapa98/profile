@@ -1,966 +1,259 @@
-'use client'
-
-import { motion, useScroll, useTransform } from 'framer-motion'
-import { ArrowDown, Github, Linkedin, Mail, MapPin, Code, Sparkles, BookOpen } from 'lucide-react'
+import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
-import AnimatedBackground from '@/components/AnimatedBackground'
-import TypewriterText from '@/components/TypewriterText'
-import FloatingElements from '@/components/FloatingElements'
-import ParticleSystem from '@/components/ParticleSystem'
-import MobileMenu from '@/components/MobileMenu'
+import { ArrowRight, ArrowUpRight, Github, Linkedin, MapPin } from 'lucide-react'
+import SiteHeader from '@/components/SiteHeader'
 import BlogCard from '@/components/BlogCard'
-import { ThemeToggle } from '@/components/ThemeToggle'
-import { BlogPost } from '@/types/blog'
+import CvPicker from '@/components/home/CvPicker'
+import ContactForm from '@/components/home/ContactForm'
+import Reveal from '@/components/home/Reveal'
+import TestRunner from '@/components/home/TestRunner'
+import { awards, education, experience, githubBadges, highlights, profile, projects, services, toolbox } from '@/data/profile'
 import { getAllPosts } from '@/lib/supabase-blog'
 
-export default function Home() {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const [recentPosts, setRecentPosts] = useState<BlogPost[]>([])
+export const revalidate = 300
 
-  useEffect(() => {
-    // Load recent posts from Supabase
-    const loadRecentPosts = async () => {
-      const { data, error } = await getAllPosts(false) // Only published
-      if (error) {
-        console.error('Error loading recent posts:', error)
-        return
-      }
-      if (data) {
-        // Get 3 most recent posts
-        const recent = data
-          .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-          .slice(0, 3)
-        setRecentPosts(recent)
-      }
-    }
-    loadRecentPosts()
-  }, [])
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end start"]
-  })
+function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
+  return (
+    <Reveal className="mb-12 max-w-2xl">
+      <p className="eyebrow mb-3">{eyebrow}</p>
+      <h2 className="heading">{title}</h2>
+    </Reveal>
+  )
+}
 
-  const y = useTransform(scrollYProgress, [0, 1], ["0%", "50%"])
-  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0])
+const external = { target: '_blank', rel: 'noopener noreferrer' }
+
+export default async function Home() {
+  const { data } = await getAllPosts(false)
+  const posts = (data ?? []).slice(0, 3)
 
   return (
-    <main ref={containerRef} className="relative min-h-screen overflow-hidden">
-      {/* Theme Toggle */}
-      <ThemeToggle />
+    <>
+      <SiteHeader />
+      <main>
+        {/* Hero */}
+        <section className="relative overflow-hidden pb-20 pt-28 sm:pt-36">
+          <div aria-hidden className="grid-bg pointer-events-none absolute inset-0" />
+          <div className="wrap relative grid items-center gap-12 lg:grid-cols-[1.25fr_1fr]">
+            <div className="rise">
+              <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-xs sm:text-sm">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-accent" />
+                {profile.availability}
+              </p>
+              <h1 className="font-display text-[2.6rem] font-bold leading-[1.05] tracking-tight text-balance min-[400px]:text-5xl sm:text-7xl lg:text-6xl xl:text-7xl">
+                I build software, then <span className="text-accent">prove</span> it works.
+              </h1>
+              <p className="mt-6 max-w-xl text-lg leading-8 text-muted">
+                Hi, <strong className="text-ink">{profile.name}</strong> ({profile.nickname}) here. {profile.summary}
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a href="#work" className="btn-primary">See my work <ArrowRight className="h-4 w-4" /></a>
+                <CvPicker className="btn-ghost" />
+              </div>
+              <div className="mt-8 flex flex-wrap items-center gap-5 text-sm text-muted">
+                <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4" /> {profile.location}</span>
+                <a href={profile.github} {...external} className="inline-flex items-center gap-2 hover:text-ink"><Github className="h-4 w-4" /> GitHub</a>
+                <a href={profile.linkedin} {...external} className="inline-flex items-center gap-2 hover:text-ink"><Linkedin className="h-4 w-4" /> LinkedIn</a>
+              </div>
+            </div>
 
-      {/* Animated Background */}
-      <AnimatedBackground />
-
-      {/* Particle System */}
-      <ParticleSystem />
-
-      {/* Floating Elements */}
-      <FloatingElements />
-
-      {/* Navigation */}
-      <motion.nav
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-        className="fixed top-0 w-full bg-white/90 dark:bg-primary/90 backdrop-blur-xl z-40 border-b border-slate-200 dark:border-secondary/20"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.5 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <Link href="/" className="text-lg sm:text-xl md:text-2xl font-bold text-primary dark:text-secondary hover:text-primary/80 dark:hover:text-secondary-400 transition-colors">
-                <span className="hidden sm:inline">Mpho (Alphios) Mofokeng</span>
-                <span className="sm:hidden">Mpho (Alphios) Mofokeng</span>
-              </Link>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              className="hidden md:flex space-x-8"
-            >
-              {['About', 'Skills', 'Projects', 'Blog', 'Contact'].map((item, index) => (
-                <motion.div
-                  key={item}
-                  initial={{ opacity: 0, y: -20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.5 + index * 0.1 }}
-                  whileHover={{ y: -2 }}
-                >
-                  <Link
-                    href={`#${item.toLowerCase()}`}
-                    className="relative text-slate-700 dark:text-secondary hover:text-primary dark:hover:text-secondary-400 transition-all duration-300 group font-medium"
-                  >
-                    {item}
-                    <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary dark:bg-secondary transition-all duration-300 group-hover:w-full"></span>
-                  </Link>
-                </motion.div>
-              ))}
-            </motion.div>
-
-            {/* Mobile Menu */}
-            <MobileMenu />
-          </div>
-        </div>
-      </motion.nav>
-
-      {/* Hero Section */}
-      <motion.section
-        style={{ y, opacity }}
-        className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 min-h-screen flex items-center"
-      >
-        <div className="max-w-7xl mx-auto w-full">
-          <div className="text-center relative z-10">
-            {/* Location Badge */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="mb-8"
-            >
-              <motion.div
-                className="inline-flex items-center px-4 py-2 bg-white/20 dark:bg-slate-800/20 backdrop-blur-sm rounded-full border border-white/30 dark:border-slate-700/30"
-                whileHover={{ scale: 1.05, y: -2 }}
-                transition={{ type: "spring", stiffness: 400, damping: 10 }}
-              >
-                <motion.div
-                  animate={{ rotate: [0, 10, -10, 0] }}
-                  transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
-                >
-                  <MapPin className="w-4 h-4 text-primary dark:text-secondary mr-2" />
-                </motion.div>
-                <span className="text-slate-700 dark:text-secondary-300 font-medium">Johannesburg, South Africa</span>
-              </motion.div>
-            </motion.div>
-
-            {/* Main Heading */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, delay: 0.4 }}
-              className="mb-8"
-            >
-              <motion.h1
-                className="text-5xl md:text-7xl lg:text-8xl font-bold mb-6"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 1, delay: 0.6 }}
-              >
-                <motion.span
-                  initial={{ opacity: 0, x: -50 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.8, delay: 0.8 }}
-                  className="text-slate-900 dark:text-secondary"
-                >
-                  Hi, I&apos;m{' '}
-                </motion.span>
-                <motion.span
-                  initial={{ opacity: 0, scale: 0.5 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.8, delay: 1.0 }}
-                  className="relative inline-block"
-                >
-                  <span className="text-primary dark:text-secondary font-extrabold animate-pulse drop-shadow-[0_0_15px_rgba(242,253,125,0.5)]">
-                    Kahuna
-                  </span>
-                  <motion.div
-                    className="absolute -inset-1 bg-primary/10 dark:bg-secondary/20 rounded-lg blur-lg"
-                    animate={{
-                      scale: [1, 1.1, 1],
-                      opacity: [0.5, 0.8, 0.5]
-                    }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                  />
-                </motion.span>
-                <motion.span
-                  initial={{ opacity: 0, rotate: -180 }}
-                  animate={{ opacity: 1, rotate: 0 }}
-                  transition={{ duration: 0.8, delay: 1.2 }}
-                  className="inline-block ml-4"
-                >
-                  👋
-                </motion.span>
-              </motion.h1>
-            </motion.div>
-
-            {/* Typewriter Subtitle */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 1.4 }}
-              className="mb-8"
-            >
-              <TypewriterText
-                texts={[
-                  "Student Performance Manager & QA Elective Lead",
-                  "Blockchain Enthusiast",
-                  "WeThinkCode_ Facilitator",
-                  "Quality-Driven Technologist"
-                ]}
-                className="text-2xl md:text-4xl text-slate-700 dark:text-secondary-200 font-semibold"
+            <div className="rise relative mx-auto w-full max-w-sm lg:max-w-none" style={{ animationDelay: '150ms' }}>
+              <div aria-hidden className="absolute -inset-3 -rotate-3 rounded-[2rem] bg-accent" />
+              <Image
+                src="/images/hero.jpg"
+                alt={`Portrait of ${profile.name}`}
+                width={1200}
+                height={1798}
+                priority
+                sizes="(min-width: 1024px) 440px, 384px"
+                className="relative aspect-[4/5] w-full rounded-3xl object-cover object-top"
               />
-            </motion.div>
-
-            {/* Description */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 1.8 }}
-              className="mb-12"
-            >
-              <p className="text-lg md:text-xl text-slate-600 dark:text-secondary-200 max-w-4xl mx-auto leading-relaxed">
-                A passionate technologist, mentor, and quality-driven software professional committed to building{' '}
-                <motion.span
-                  className="font-semibold text-primary dark:text-secondary relative"
-                  whileHover={{ scale: 1.1 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 10 }}
-                >
-                  innovative solutions
-                  <motion.span
-                    className="absolute -bottom-1 left-0 w-full h-0.5 bg-primary dark:bg-secondary"
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: 0.8, delay: 2.2 }}
-                  />
-                </motion.span>
-                {' '}and empowering the next generation through{' '}
-                <motion.span
-                  className="font-semibold text-primary dark:text-secondary relative"
-                  whileHover={{ scale: 1.1 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 10 }}
-                >
-                  education & blockchain
-                  <motion.span
-                    className="absolute -bottom-1 left-0 w-full h-0.5 bg-primary dark:bg-secondary"
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: 0.8, delay: 2.4 }}
-                  />
-                </motion.span>
-                .<br />
-                Leading QA excellence at WeThinkCode_ while exploring decentralized innovation.
-              </p>
-            </motion.div>
-
-            {/* Action Buttons */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 2.0 }}
-              className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-16"
-            >
-              <motion.div
-                whileHover={{ scale: 1.05, y: -2 }}
-                whileTap={{ scale: 0.95 }}
-                transition={{ type: "spring", stiffness: 400, damping: 10 }}
-              >
-                <Link
-                  href="#contact"
-                  className="group relative bg-primary dark:bg-secondary hover:bg-primary/90 dark:hover:bg-secondary-400 text-white dark:text-primary px-8 py-4 rounded-xl font-semibold transition-all duration-300 inline-flex items-center shadow-lg hover:shadow-xl"
-                >
-                  <span className="relative z-10 font-bold">Get In Touch</span>
-                  <motion.div
-                    className="ml-2 relative z-10"
-                    animate={{ x: [0, 4, 0] }}
-                    transition={{ duration: 1.5, repeat: Infinity }}
-                  >
-                    <Mail className="w-5 h-5" />
-                  </motion.div>
-                </Link>
-              </motion.div>
-
-              <motion.div
-                whileHover={{ scale: 1.05, y: -2 }}
-                whileTap={{ scale: 0.95 }}
-                transition={{ type: "spring", stiffness: 400, damping: 10 }}
-              >
-                <a
-                  href="/Mpho-Mofokeng-CV.pdf"
-                  download="Mpho-Mofokeng-CV.pdf"
-                  className="group border-2 border-primary dark:border-secondary text-primary dark:text-secondary hover:bg-primary dark:hover:bg-secondary hover:text-white dark:hover:text-primary px-8 py-4 rounded-xl font-semibold transition-all duration-300 inline-flex items-center backdrop-blur-sm"
-                >
-                  <span>Download Resume</span>
-                  <motion.div
-                    className="ml-2"
-                    animate={{ y: [0, 4, 0] }}
-                    transition={{ duration: 1.5, repeat: Infinity }}
-                  >
-                    <ArrowDown className="w-5 h-5" />
-                  </motion.div>
-                </a>
-              </motion.div>
-            </motion.div>
-
-            {/* Social Links */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 2.2 }}
-              className="flex justify-center space-x-8"
-            >
-              {[
-                { icon: Github, href: "https://github.com/Kakapa98", label: "GitHub" },
-                { icon: Linkedin, href: "https://linkedin.com/in/mpho-mofokeng-9b3346237", label: "LinkedIn" },
-                { icon: Code, href: "#projects", label: "Projects" }
-              ].map(({ icon: Icon, href, label }, index) => (
-                <motion.div
-                  key={label}
-                  initial={{ opacity: 0, scale: 0.5 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.5, delay: 2.4 + index * 0.1 }}
-                  whileHover={{ scale: 1.2, y: -4 }}
-                  whileTap={{ scale: 0.9 }}
-                >
-                  <Link
-                    href={href}
-                    target={href.startsWith('http') ? "_blank" : undefined}
-                    rel={href.startsWith('http') ? "noopener noreferrer" : undefined}
-                    className="group relative p-3 bg-slate-100 dark:bg-primary-700/50 backdrop-blur-sm rounded-full border border-slate-300 dark:border-secondary/30 text-primary dark:text-secondary hover:bg-primary dark:hover:bg-secondary hover:text-white dark:hover:text-primary transition-all duration-300"
-                    aria-label={label}
-                  >
-                    <Icon className="w-6 h-6" />
-                    <div className="absolute inset-0 bg-primary/10 dark:bg-secondary/20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  </Link>
-                </motion.div>
-              ))}
-            </motion.div>
-          </div>
-        </div>
-      </motion.section>
-
-      {/* About Section */}
-      <section id="about" className="relative py-20 px-4 sm:px-6 lg:px-8 bg-white dark:bg-slate-900">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-secondary mb-4">
-              About Me
-            </h2>
-            <div className="w-20 h-1 bg-primary dark:bg-secondary mx-auto"></div>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8 }}
-              viewport={{ once: true }}
-              className="flex flex-col justify-center items-center text-center"
-            >
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-secondary mb-4">
-                Mpho Alphios Mofokeng
-              </h3>
-              <p className="text-lg text-slate-700 dark:text-secondary-200 mb-4">
-                Affectionately known as <span className="font-semibold text-primary dark:text-secondary">Kahuna</span> or <span className="font-semibold text-primary dark:text-secondary">Kakapa</span>
-              </p>
-              <p className="text-slate-600 dark:text-secondary-200 mb-4 leading-relaxed">
-                I&apos;m a passionate technologist, mentor, and quality-driven software professional based in South Africa.
-                With a solid foundation in software engineering, testing, and education, I&apos;m committed to building
-                innovative, reliable, and community-oriented technology solutions while empowering others to do the same.
-              </p>
-              <p className="text-slate-600 dark:text-secondary-200 mb-4 leading-relaxed">
-                I currently serve as a <span className="font-semibold text-primary dark:text-secondary">Student Performance Manager</span> and{' '}
-                <span className="font-semibold text-primary dark:text-secondary">QA-Elective Lead</span> at WeThinkCode_, where I guide
-                students through rigorous technical training programs and help shape the next generation of software developers and testers.
-              </p>
-              <p className="text-slate-600 dark:text-secondary-200 leading-relaxed">
-                My work focuses on fostering excellence through structured mentorship, agile methodologies, and real-world
-                testing practices that bridge the gap between education and industry standards.
-              </p>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: 50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8 }}
-              viewport={{ once: true }}
-              className="space-y-6"
-            >
-              <div className="bg-slate-50 dark:bg-primary-700/50 border border-slate-200 dark:border-secondary/20 p-6 rounded-xl">
-                <h4 className="text-xl font-bold text-slate-900 dark:text-secondary mb-3">💼 Professional Focus</h4>
-                <ul className="space-y-2 text-slate-600 dark:text-secondary-200">
-                  <li>• Oversee student progress across cohorts</li>
-                  <li>• Design and lead Quality Assurance Elective</li>
-                  <li>• Mentor on manual testing, automation, and API validation</li>
-                  <li>• Advocate for scalable testing systems and modern QA pipelines</li>
-                </ul>
-              </div>
-
-              <div className="bg-slate-50 dark:bg-primary-700/50 border border-slate-200 dark:border-secondary/20 p-6 rounded-xl">
-                <h4 className="text-xl font-bold text-slate-900 dark:text-secondary mb-3">🔗 Blockchain & Innovation</h4>
-                <p className="text-slate-600 dark:text-secondary-200 mb-3">
-                  As part of the Africa Blockchain Club (ABC) community, I contribute to initiatives that promote
-                  blockchain literacy and technical experimentation.
-                </p>
-                <ul className="space-y-2 text-slate-600 dark:text-secondary-200">
-                  <li>• Developing smart contract prototypes and DApps</li>
-                  <li>• Exploring tokenization and digital identity</li>
-                  <li>• Supporting knowledge-sharing through workshops</li>
-                </ul>
-              </div>
-
-              <div className="bg-primary dark:bg-secondary p-6 rounded-xl text-white dark:text-primary border-2 border-primary dark:border-secondary">
-                <h4 className="text-xl font-bold mb-2">🌟 Philosophy</h4>
-                <p className="italic font-medium">
-                  &quot;Technology should not only solve problems — it should elevate people.&quot;
-                </p>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* Skills Section */}
-      <section id="skills" className="relative py-20 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-slate-800">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-4">
-              Core Strengths & Skills
-            </h2>
-            <div className="w-20 h-1 bg-gradient-to-r from-primary-600 to-secondary-600 mx-auto"></div>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {/* Programming & Development */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              viewport={{ once: true }}
-              className="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow"
-            >
-              <div className="text-3xl mb-4">💻</div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">Programming & Development</h3>
-              <div className="flex flex-wrap gap-2">
-                {['Python', 'TypeScript', 'JavaScript', 'Java', 'SQL'].map((skill) => (
-                  <span key={skill} className="px-3 py-1 bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 rounded-full text-sm font-medium">
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
-
-            {/* Testing & Automation */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              viewport={{ once: true }}
-              className="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow"
-            >
-              <div className="text-3xl mb-4">🧪</div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">Testing & Automation</h3>
-              <div className="flex flex-wrap gap-2">
-                {['Selenium', 'Pytest', 'Postman', 'JUnit'].map((skill) => (
-                  <span key={skill} className="px-3 py-1 bg-secondary-100 dark:bg-secondary-900/30 text-secondary-700 dark:text-secondary-300 rounded-full text-sm font-medium">
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
-
-            {/* DevOps & CI/CD */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              viewport={{ once: true }}
-              className="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow"
-            >
-              <div className="text-3xl mb-4">🚀</div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">DevOps & CI/CD</h3>
-              <div className="flex flex-wrap gap-2">
-                {['Docker', 'GitHub Actions', 'Jenkins'].map((skill) => (
-                  <span key={skill} className="px-3 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-full text-sm font-medium">
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
-
-            {/* Databases */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
-              viewport={{ once: true }}
-              className="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow"
-            >
-              <div className="text-3xl mb-4">🗄️</div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">Databases & ORM</h3>
-              <div className="flex flex-wrap gap-2">
-                {['SQLite', 'MySQL', 'Prisma', 'PostgreSQL'].map((skill) => (
-                  <span key={skill} className="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-sm font-medium">
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
-
-            {/* Web & API Design */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.5 }}
-              viewport={{ once: true }}
-              className="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow"
-            >
-              <div className="text-3xl mb-4">🌐</div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">Web & API Design</h3>
-              <div className="flex flex-wrap gap-2">
-                {['React', 'Node.js', 'Express.js', 'RESTful API', 'Flask'].map((skill) => (
-                  <span key={skill} className="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full text-sm font-medium">
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
-
-            {/* AI & Integration */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.6 }}
-              viewport={{ once: true }}
-              className="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow"
-            >
-              <div className="text-3xl mb-4">🤖</div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">AI & Integration</h3>
-              <div className="flex flex-wrap gap-2">
-                {['OpenAI API', 'AI Integration', 'JWT Auth'].map((skill) => (
-                  <span key={skill} className="px-3 py-1 bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-300 rounded-full text-sm font-medium">
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
-
-            {/* Blockchain */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.7 }}
-              viewport={{ once: true }}
-              className="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow"
-            >
-              <div className="text-3xl mb-4">⛓️</div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">Blockchain & Web3</h3>
-              <div className="flex flex-wrap gap-2">
-                {['Celo', 'Ethereum', 'Solidity', 'Smart Contracts', 'Web3.js'].map((skill) => (
-                  <span key={skill} className="px-3 py-1 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded-full text-sm font-medium">
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
-
-            {/* Frontend Frameworks */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.8 }}
-              viewport={{ once: true }}
-              className="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow"
-            >
-              <div className="text-3xl mb-4">⚛️</div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">Frontend Frameworks</h3>
-              <div className="flex flex-wrap gap-2">
-                {['React', 'Next.js', 'Tailwind CSS', 'Vite'].map((skill) => (
-                  <span key={skill} className="px-3 py-1 bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 rounded-full text-sm font-medium">
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Professional Skills */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.9 }}
-            viewport={{ once: true }}
-            className="mt-12 bg-gradient-to-r from-primary to-secondary p-8 rounded-xl text-white dark:text-primary shadow-xl"
-          >
-            <h3 className="text-2xl font-bold mb-4 text-center">Professional Skills</h3>
-            <div className="flex flex-wrap justify-center gap-3">
-              {['Agile Practices', 'Leadership', 'Mentorship', 'Curriculum Design', 'Community Development'].map((skill) => (
-                <span key={skill} className="px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full text-sm font-medium">
-                  {skill}
-                </span>
-              ))}
             </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Projects Section */}
-      <section id="projects" className="relative py-20 px-4 sm:px-6 lg:px-8 bg-white dark:bg-slate-900">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-4">
-              Current Projects
-            </h2>
-            <div className="w-20 h-1 bg-gradient-to-r from-primary-600 to-secondary-600 mx-auto"></div>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* ScensPack */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              viewport={{ once: true }}
-              className="bg-slate-50 dark:bg-slate-800 p-8 rounded-xl shadow-lg hover:shadow-xl transition-all hover:-translate-y-2"
-            >
-              <div className="flex items-start justify-between mb-4">
-                <div className="text-4xl">🔍</div>
-                <Sparkles className="w-6 h-6 text-primary-600 dark:text-secondary" />
-              </div>
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">
-                ScensPack
-              </h3>
-              <p className="text-slate-600 dark:text-slate-400 mb-4 leading-relaxed">
-                AI-powered test scenario management platform with OpenAI integration. Features role-based access,
-                advanced search, and automated test scenario generation for developers and testers.
-              </p>
-              <div className="flex flex-wrap gap-2 mb-4">
-                {['React', 'TypeScript', 'Node.js', 'Prisma', 'OpenAI API', 'JWT'].map((tech) => (
-                  <span key={tech} className="px-3 py-1 bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 rounded-full text-xs font-medium">
-                    {tech}
-                  </span>
-                ))}
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center text-sm text-slate-500 dark:text-slate-400">
-                  <Code className="w-4 h-4 mr-2" />
-                  <span>Full-Stack + AI</span>
-                </div>
-                <a
-                  href="https://github.com/Kakapa98/scenspack"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary-600 dark:text-secondary hover:text-primary-700 dark:hover:text-secondary/80 transition-colors"
-                >
-                  <Github className="w-5 h-5" />
-                </a>
-              </div>
-            </motion.div>
-
-            {/* Blocksole */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              viewport={{ once: true }}
-              className="bg-slate-50 dark:bg-slate-800 p-8 rounded-xl shadow-lg hover:shadow-xl transition-all hover:-translate-y-2"
-            >
-              <div className="flex items-start justify-between mb-4">
-                <div className="text-4xl">👟</div>
-                <Sparkles className="w-6 h-6 text-secondary-600 dark:text-secondary" />
-              </div>
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">
-                Blocksole
-              </h3>
-              <p className="text-slate-600 dark:text-slate-400 mb-4 leading-relaxed">
-                Decentralized sneaker marketplace on Celo blockchain. Secure platform for buying, selling, and trading
-                sneakers with smart contracts, eliminating counterfeits and reducing fees.
-              </p>
-              <div className="flex flex-wrap gap-2 mb-4">
-                {['Celo', 'Solidity', 'React', 'Web3.js', 'Smart Contracts', 'IPFS'].map((tech) => (
-                  <span key={tech} className="px-3 py-1 bg-secondary-100 dark:bg-secondary-900/30 text-secondary-700 dark:text-secondary-300 rounded-full text-xs font-medium">
-                    {tech}
-                  </span>
-                ))}
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center text-sm text-slate-500 dark:text-slate-400">
-                  <Code className="w-4 h-4 mr-2" />
-                  <span>Blockchain DApp</span>
-                </div>
-                <a
-                  href="https://github.com/Africas-Blockchain-Club/Blocksole"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-secondary-600 dark:text-secondary hover:text-secondary-700 dark:hover:text-secondary/80 transition-colors"
-                >
-                  <Github className="w-5 h-5" />
-                </a>
-              </div>
-            </motion.div>
-
-            {/* Library System ORM */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              viewport={{ once: true }}
-              className="bg-slate-50 dark:bg-slate-800 p-8 rounded-xl shadow-lg hover:shadow-xl transition-all hover:-translate-y-2"
-            >
-              <div className="flex items-start justify-between mb-4">
-                <div className="text-4xl">📚</div>
-                <Sparkles className="w-6 h-6 text-primary-600" />
-              </div>
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">
-                Library System ORM
-              </h3>
-              <p className="text-slate-600 dark:text-slate-400 mb-4 leading-relaxed">
-                Custom-built ORM framework to manage library operations with persistent data modeling in SQLite3.
-                Demonstrates advanced database design, object-relational mapping, and software architecture principles.
-              </p>
-              <div className="flex flex-wrap gap-2 mb-4">
-                {['Python', 'SQLite3', 'ORM', 'Database Design'].map((tech) => (
-                  <span key={tech} className="px-3 py-1 bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 rounded-full text-xs font-medium">
-                    {tech}
-                  </span>
-                ))}
-              </div>
-              <div className="flex items-center text-sm text-slate-500 dark:text-slate-400">
-                <Code className="w-4 h-4 mr-2" />
-                <span>Active Development</span>
-              </div>
-            </motion.div>
-
-            {/* Africa Blockchain Club */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              viewport={{ once: true }}
-              className="bg-slate-50 dark:bg-slate-800 p-8 rounded-xl shadow-lg hover:shadow-xl transition-all hover:-translate-y-2"
-            >
-              <div className="flex items-start justify-between mb-4">
-                <div className="text-4xl">⛓️</div>
-                <Sparkles className="w-6 h-6 text-secondary-600" />
-              </div>
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">
-                Africa Blockchain Club (ABC)
-              </h3>
-              <p className="text-slate-600 dark:text-slate-400 mb-4 leading-relaxed">
-                Active contributor to Africa&apos;s Blockchain Club, developing DApps like Blocksole and leading educational blockchain
-                sessions. Focus on promoting blockchain literacy, Web3 adoption, and decentralized application development across African developer communities.
-              </p>
-              <div className="flex flex-wrap gap-2 mb-4">
-                {['Celo', 'Ethereum', 'Solidity', 'Smart Contracts', 'DApps', 'Web3'].map((tech) => (
-                  <span key={tech} className="px-3 py-1 bg-secondary-100 dark:bg-secondary-900/30 text-secondary-700 dark:text-secondary-300 rounded-full text-xs font-medium">
-                    {tech}
-                  </span>
-                ))}
-              </div>
-              <div className="flex items-center text-sm text-slate-500 dark:text-slate-400">
-                <Code className="w-4 h-4 mr-2" />
-                <span>Community Leadership</span>
-              </div>
-            </motion.div>
           </div>
+        </section>
 
-          {/* Mission Statement */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            viewport={{ once: true }}
-            className="mt-12 text-center"
-          >
-            <p className="text-lg text-slate-600 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
-              My mission is to lead by example, build scalable systems, and help others discover the power of code,
-              curiosity, and continuous improvement. Whether debugging a test suite, mentoring a future engineer,
-              or designing a new DApp, I aim to create meaningful impact through code and collaboration.
+        {/* Highlights */}
+        <section aria-label="Highlights" className="border-y border-line bg-surface">
+          <dl className="wrap grid grid-cols-2 gap-8 py-10 lg:grid-cols-4">
+            {highlights.map((h) => (
+              <div key={h.value} className="flex flex-col">
+                <dt className="order-2 mt-1 text-sm text-muted">{h.label}</dt>
+                <dd className="font-display text-2xl font-bold text-accent sm:text-3xl">{h.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        {/* Live tests */}
+        <section id="proof" className="wrap grid grid-cols-1 items-center gap-12 py-24 lg:grid-cols-2 [&>*]:min-w-0">
+          <Reveal>
+            <p className="eyebrow mb-3">Don&apos;t take my word for it</p>
+            <h2 className="heading">This portfolio tests itself.</h2>
+            <p className="mt-5 max-w-md leading-8 text-muted">
+              Quality is my job, so this page holds itself to it. These checks run for real, right now, on your
+              device. If one fails, you will see it fail.
             </p>
-          </motion.div>
-        </div>
-      </section>
+          </Reveal>
+          <Reveal delay={0.1}><TestRunner /></Reveal>
+        </section>
 
-      {/* Blog Section */}
-      <section id="blog" className="relative py-20 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-slate-800">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <div className="flex items-center justify-center gap-3 mb-4">
-              <BookOpen className="w-8 h-8 text-primary-600" />
-              <h2 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white">
-                Latest Blog Posts
-              </h2>
-            </div>
-            <div className="w-20 h-1 bg-gradient-to-r from-primary-600 to-secondary-600 mx-auto mb-6"></div>
-            <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
-              Insights on quality assurance, blockchain technology, mentorship, and software development
-            </p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-            {recentPosts.map((post, index) => (
-              <BlogCard key={post.id} post={post} index={index} />
+        {/* Work */}
+        <section id="work" className="wrap py-24">
+          <SectionTitle eyebrow="Selected work" title="Things I've built and broken on purpose." />
+          <div className="grid gap-6 md:grid-cols-2">
+            {projects.map((p, i) => (
+              <Reveal key={p.name} delay={(i % 2) * 0.1} className="h-full">
+                <article className="card flex h-full flex-col p-7 transition hover:-translate-y-1 hover:border-accent">
+                  <p className="eyebrow mb-4">{p.kind}</p>
+                  <h3 className="font-display text-2xl font-bold">{p.name}</h3>
+                  <p className="mt-3 leading-7 text-muted">{p.summary}</p>
+                  <ul className="mt-4 space-y-1.5 text-sm">
+                    {p.points.map((point) => (
+                      <li key={point} className="flex gap-3"><span aria-hidden className="text-accent">→</span>{point}</li>
+                    ))}
+                  </ul>
+                  <ul className="mt-5 flex flex-wrap gap-2">
+                    {p.stack.map((s) => <li key={s} className="chip">{s}</li>)}
+                  </ul>
+                  {(p.live || p.code) && (
+                    <div className="mt-auto flex gap-6 pt-6 text-sm font-semibold">
+                      {p.live && <a href={p.live} {...external} aria-label={`${p.name} live site`} className="inline-flex items-center gap-1 text-accent hover:underline">Live site <ArrowUpRight className="h-4 w-4" /></a>}
+                      {p.code && <a href={p.code} {...external} aria-label={`${p.name} source code`} className="inline-flex items-center gap-1 text-accent hover:underline">Source code <Github className="h-4 w-4" /></a>}
+                    </div>
+                  )}
+                </article>
+              </Reveal>
             ))}
           </div>
+        </section>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            viewport={{ once: true }}
-            className="text-center"
-          >
-            <Link
-              href="/blog"
-              className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-primary-600 to-secondary-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all duration-300 group"
-            >
-              <span>View All Posts</span>
-              <ArrowDown className="w-5 h-5 rotate-[-90deg] group-hover:translate-x-1 transition-transform" />
-            </Link>
-          </motion.div>
-        </div>
-      </section>
+        {/* Services */}
+        <section id="services" className="border-y border-line bg-surface py-24">
+          <div className="wrap">
+            <SectionTitle eyebrow="How I can help" title="Hire me for any of these." />
+            <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
+              {services.map((s, i) => (
+                <div key={s.title} className="bg-bg p-8">
+                  <p className="font-mono text-sm text-accent">0{i + 1}</p>
+                  <h3 className="mt-3 font-display text-xl font-bold">{s.title}</h3>
+                  <p className="mt-3 leading-7 text-muted">{s.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
 
-      {/* Contact Section */}
-      <section id="contact" className="relative py-20 px-4 sm:px-6 lg:px-8 bg-white dark:bg-slate-900">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-4">
-              Connect With Me
-            </h2>
-            <div className="w-20 h-1 bg-gradient-to-r from-primary-600 to-secondary-600 mx-auto mb-6"></div>
-            <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
-              Let&apos;s collaborate on innovative projects, discuss technology, or explore opportunities to work together.
-            </p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
-            {/* Email - Personal */}
-            <motion.a
-              href="mailto:alphios988@gmail.com"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              viewport={{ once: true }}
-              whileHover={{ scale: 1.05, y: -5 }}
-              className="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-lg hover:shadow-xl transition-all text-center group"
-            >
-              <div className="w-12 h-12 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-primary-200 dark:group-hover:bg-primary-900/50 transition-colors">
-                <Mail className="w-6 h-6 text-primary-600" />
-              </div>
-              <h3 className="font-bold text-slate-900 dark:text-white mb-2">Personal Email</h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 break-all px-2">alphios988@gmail.com</p>
-            </motion.a>
-
-            {/* Email - Work */}
-            <motion.a
-              href="mailto:mphomofokeng@wethinkcode.co.za"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              viewport={{ once: true }}
-              whileHover={{ scale: 1.05, y: -5 }}
-              className="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-lg hover:shadow-xl transition-all text-center group"
-            >
-              <div className="w-12 h-12 bg-secondary-100 dark:bg-secondary-900/30 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-secondary-200 dark:group-hover:bg-secondary-900/50 transition-colors">
-                <Mail className="w-6 h-6 text-secondary-600" />
-              </div>
-              <h3 className="font-bold text-slate-900 dark:text-white mb-2">Work Email</h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 break-all px-2">mphomofokeng@wethinkcode.co.za</p>
-            </motion.a>
-
-            {/* GitHub */}
-            <motion.a
-              href="https://github.com/Kakapa98"
-              target="_blank"
-              rel="noopener noreferrer"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              viewport={{ once: true }}
-              whileHover={{ scale: 1.05, y: -5 }}
-              className="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-lg hover:shadow-xl transition-all text-center group"
-            >
-              <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-purple-200 dark:group-hover:bg-purple-900/50 transition-colors">
-                <Github className="w-6 h-6 text-purple-600" />
-              </div>
-              <h3 className="font-bold text-slate-900 dark:text-white mb-2">GitHub</h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400">@Kakapa98</p>
-            </motion.a>
-
-            {/* LinkedIn */}
-            <motion.a
-              href="https://linkedin.com/in/mpho-mofokeng-9b3346237"
-              target="_blank"
-              rel="noopener noreferrer"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
-              viewport={{ once: true }}
-              whileHover={{ scale: 1.05, y: -5 }}
-              className="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-lg hover:shadow-xl transition-all text-center group"
-            >
-              <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-blue-200 dark:group-hover:bg-blue-900/50 transition-colors">
-                <Linkedin className="w-6 h-6 text-blue-600" />
-              </div>
-              <h3 className="font-bold text-slate-900 dark:text-white mb-2">LinkedIn</h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400">Mpho Mofokeng</p>
-            </motion.a>
+        {/* Experience */}
+        <section id="experience" className="wrap grid gap-16 py-24 lg:grid-cols-[1.4fr_1fr]">
+          <div>
+            <SectionTitle eyebrow="Experience" title="Where I've done it." />
+            <ol className="space-y-10 border-l border-line pl-7">
+              {experience.map((job) => (
+                <li key={job.title} className="relative">
+                  <span aria-hidden className="absolute -left-[33.5px] top-1.5 h-3 w-3 rounded-full bg-accent" />
+                  <p className="font-mono text-xs text-muted">{job.period}</p>
+                  <h3 className="mt-1 font-display text-xl font-bold">{job.title}</h3>
+                  <p className="text-sm text-accent">{job.org}</p>
+                  <ul className="mt-3 space-y-1 text-muted">
+                    {job.points.map((point) => <li key={point}>{point}</li>)}
+                  </ul>
+                </li>
+              ))}
+            </ol>
           </div>
 
-          {/* Location */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
-            viewport={{ once: true }}
-            className="mt-12 text-center"
-          >
-            <div className="inline-flex items-center px-6 py-3 bg-white dark:bg-slate-900 rounded-full shadow-lg">
-              <MapPin className="w-5 h-5 text-primary-600 mr-2" />
-              <span className="text-slate-700 dark:text-slate-300 font-medium">Johannesburg, South Africa</span>
+          <div className="mx-auto w-full max-w-md space-y-6 lg:max-w-none">
+            <Image src="/images/about.jpg" alt={`${profile.shortName} seated in a studio`} width={1200} height={1798} sizes="(min-width: 1024px) 420px, 100vw" className="aspect-[4/5] w-full rounded-3xl object-cover" />
+            <div className="card p-6">
+              <h3 className="eyebrow mb-4">Education</h3>
+              <ul className="space-y-3">
+                {education.map((e) => (
+                  <li key={e.title}><p className="font-semibold">{e.title}</p><p className="text-sm text-muted">{e.org}, {e.period}</p></li>
+                ))}
+              </ul>
             </div>
-          </motion.div>
-        </div>
-      </section>
+            <div className="card p-6">
+              <h3 className="eyebrow mb-4">Awards and events</h3>
+              <ul className="space-y-3">
+                {awards.map((a) => (
+                  <li key={a.title}><p className="font-semibold">{a.title}</p><p className="text-sm text-muted">{a.note}, {a.date}</p></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
 
-      {/* Footer */}
-      <footer className="relative py-8 px-4 sm:px-6 lg:px-8 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto text-center">
-          <p className="text-slate-600 dark:text-slate-400">
-            © {new Date().getFullYear()} Mpho Alphios Mofokeng (Kahuna). All rights reserved.
-          </p>
-          <p className="text-sm text-slate-500 dark:text-slate-500 mt-2">
-            Built with Next.js, TypeScript, and Tailwind CSS
-          </p>
+        {/* Toolbox */}
+        <section id="toolbox" className="wrap pb-24">
+          <SectionTitle eyebrow="Toolbox" title="What I work with." />
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {toolbox.map((t) => (
+              <div key={t.group} className="card p-6">
+                <h3 className="mb-4 font-display text-lg font-bold">{t.group}</h3>
+                <ul className="flex flex-wrap gap-2">
+                  {t.items.map((item) => <li key={item} className="chip">{item}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* GitHub achievements */}
+        <section id="github" className="wrap pb-24">
+          <SectionTitle eyebrow="On GitHub" title="Achievements." />
+          <ul className="grid gap-6 sm:grid-cols-3">
+            {githubBadges.map((badge) => (
+              <li key={badge.slug}>
+                <a href={`${profile.github}?achievement=${badge.slug}&tab=achievements`} {...external} className="card flex h-full flex-col items-center p-6 text-center transition hover:-translate-y-1 hover:border-accent">
+                  <Image src={`/badges/${badge.slug}.png`} alt="" width={96} height={96} />
+                  <span className="mt-4 font-display text-lg font-bold">
+                    {badge.name}{badge.tier && <span className="ml-2 text-sm text-accent">{badge.tier}</span>}
+                  </span>
+                  <span className="mt-1 text-sm text-muted">{badge.note}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Writing */}
+        {posts.length > 0 && (
+          <section id="writing" className="wrap pb-24">
+            <SectionTitle eyebrow="Writing" title="Latest notes." />
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {posts.map((post, index) => <BlogCard key={post.id} post={post} index={index} />)}
+            </div>
+            <Link href="/blog" className="btn-ghost mt-8">All posts <ArrowRight className="h-4 w-4" /></Link>
+          </section>
+        )}
+
+        {/* Contact */}
+        <section id="contact" className="wrap pb-24">
+          <div className="grid overflow-hidden rounded-3xl bg-accent text-accent-ink lg:grid-cols-[1.7fr_1fr]">
+            <div className="p-5 sm:p-12">
+              <h2 className="heading">Need someone who cares if it actually works?</h2>
+              <p className="mb-8 mt-5 max-w-lg leading-8">
+                Tell me about the role or project and I&apos;ll get back to you.
+              </p>
+              <ContactForm />
+            </div>
+            <div className="relative hidden min-h-[360px] lg:block">
+              <Image src="/images/contact.jpg" alt={`${profile.shortName} smiling`} fill sizes="400px" className="object-cover object-top" />
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-line py-8">
+        <div className="wrap flex flex-wrap justify-between gap-4 text-sm text-muted">
+          <p>© {new Date().getFullYear()} {profile.name}</p>
+          <div className="flex gap-6">
+            <a href={profile.github} {...external} className="hover:text-ink">GitHub</a>
+            <a href={profile.linkedin} {...external} className="hover:text-ink">LinkedIn</a>
+            <a href={`mailto:${profile.workEmail}`} className="hover:text-ink">Work email</a>
+          </div>
         </div>
       </footer>
-    </main>
+    </>
   )
 }

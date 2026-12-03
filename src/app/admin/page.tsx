@@ -5,8 +5,10 @@ import { motion } from 'framer-motion'
 import { Lock, Eye, EyeOff } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { supabase } from '@/lib/supabase'
 
 export default function AdminLoginPage() {
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
@@ -14,25 +16,20 @@ export default function AdminLoginPage() {
 
   useEffect(() => {
     // Check if already logged in
-    const isLoggedIn = sessionStorage.getItem('admin_logged_in')
-    if (isLoggedIn === 'true') {
-      router.push('/admin/dashboard')
-    }
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) router.push('/admin/dashboard')
+    })
   }, [router])
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
-    // Simple password check (you can change this password)
-    const ADMIN_PASSWORD = 'kahuna2025' // Change this to your desired password
-    
-    if (password === ADMIN_PASSWORD) {
-      sessionStorage.setItem('admin_logged_in', 'true')
-      router.push('/admin/dashboard')
-    } else {
-      setError('Incorrect password')
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) {
+      setError('Incorrect email or password')
       setPassword('')
+      return
     }
+    router.push('/admin/dashboard')
   }
 
   return (
@@ -53,12 +50,30 @@ export default function AdminLoginPage() {
               Admin Login
             </h1>
             <p className="text-slate-600 dark:text-slate-400">
-              Enter your password to access the blog dashboard
+              Sign in to access the blog dashboard
             </p>
           </div>
 
           {/* Login Form */}
           <form onSubmit={handleSubmit} className="space-y-6">
+            <div>
+              <label htmlFor="email" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                Email
+              </label>
+              <input
+                type="email"
+                id="email"
+                autoComplete="username"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value)
+                  setError('')
+                }}
+                className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-600 text-slate-900 dark:text-white"
+                required
+              />
+            </div>
+
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                 Password
@@ -95,6 +110,12 @@ export default function AdminLoginPage() {
               )}
             </div>
 
+            <div className="text-right">
+              <Link href="/admin/forgot-password" className="text-sm text-primary-600 hover:underline dark:text-secondary">
+                Forgot password?
+              </Link>
+            </div>
+
             <button
               type="submit"
               className="w-full px-6 py-3 bg-gradient-to-r from-primary-600 to-secondary-600 text-white rounded-lg font-semibold hover:shadow-lg transition-all duration-300"
@@ -102,15 +123,6 @@ export default function AdminLoginPage() {
               Login
             </button>
           </form>
-
-          {/* Info */}
-          <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-            <p className="text-sm text-blue-800 dark:text-blue-300">
-              <strong>Default Password:</strong> kahuna2025
-              <br />
-              <span className="text-xs">You can change this in the code at src/app/admin/page.tsx</span>
-            </p>
-          </div>
 
           {/* Back to Home */}
           <div className="mt-6 text-center">

@@ -365,6 +365,8 @@ test.describe('admin security', () => {
   test('a password reset can be requested', async ({ page }) => {
     await page.goto('/admin')
     await page.getByRole('link', { name: 'Forgot password?' }).click()
+    // The login page has an Email field too, so wait until it has been replaced.
+    await expect(page.getByRole('heading', { name: 'Forgot password' })).toBeVisible()
     await page.getByLabel('Email').fill('admin@example.com')
     const request = page.waitForRequest((r) => r.method() === 'POST' && r.url().includes('/recover'))
     await page.getByRole('button', { name: 'Send reset link' }).click()
